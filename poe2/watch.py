@@ -21,7 +21,7 @@ else:
     import tomli as tomllib
 
 from .runtime import state_dir, webhook_file
-from .trade.client import RateLimitedError, Trade2Client, TradeError
+from .trade.client import RateLimitedError, Trade2Client
 from .trade.listings import compact_listing
 from .trade.market import find_listings, within_budget
 from .trade.query import apply_trade_filters
@@ -151,7 +151,6 @@ def discord_sender():
 
 def scan_rule(client, db, rule, send):
     url, entries = find_listings(client, rule["league"], rule_query(rule), 20)
-    sent = 0
     for entry in entries:
         row = compact_listing(entry)
         item = entry.get("item") or {}
@@ -179,36 +178,44 @@ def scan_rule(client, db, rule, send):
             )
             send(message[:2000])
             db.execute("INSERT INTO sent(league, listing) VALUES (?,?)", key)
-            sent += 1
-    return sent
+
+
+def scan_config(client, path):
+    interval, rules = read_rules(path)
+    report = {"enabled": len(rules), "sent": 0, "errors": []}
+    if not rules:
+        return report, interval
+    send = discord_sender()
+    state_dir().mkdir(parents=True, exist_ok=True)
+    with closing(sqlite3.connect(state_dir() / "watch.sqlite3", timeout=35)) as db:
+        db.execute(
+            "CREATE TABLE IF NOT EXISTS sent (league TEXT, listing TEXT, PRIMARY KEY(league,listing))"
+        )
+        for rule in rules:
+            try:
+                scan_rule(client, db, rule, send)
+            except (RuntimeError, sqlite3.Error) as exc:
+                report["errors"].append(f"{rule['id']}: {exc}")
+                if isinstance(exc, DiscordRateLimit):
+                    interval = max(interval, exc.delay)
+                    break
+                if isinstance(exc, RateLimitedError):
+                    break
+        report["sent"] = db.total_changes
+    return report, interval
 
 
 def watch(path, once):
     # Reuse the client (and its rate-limit windows) across every rule and polling cycle.
     with Trade2Client() as client:
         while True:
-            interval, rules = read_rules(path)
-            sent, errors = 0, []
-            if rules:
-                send = discord_sender()
-                state_dir().mkdir(parents=True, exist_ok=True)
-                with closing(
-                    sqlite3.connect(state_dir() / "watch.sqlite3", timeout=35)
-                ) as db:
-                    db.execute(
-                        "CREATE TABLE IF NOT EXISTS sent (league TEXT, listing TEXT, PRIMARY KEY(league,listing))"
-                    )
-                    for rule in rules:
-                        try:
-                            sent += scan_rule(client, db, rule, send)
-                        except (TradeError, RuntimeError, sqlite3.Error) as exc:
-                            errors.append(f"{rule['id']}: {exc}")
-                            if isinstance(exc, DiscordRateLimit):
-                                interval = max(interval, exc.delay)
-                                break
-                            if isinstance(exc, RateLimitedError):
-                                break
-            report = {"enabled": len(rules), "sent": sent, "errors": errors}
+            try:
+                report, interval = scan_config(client, path)
+            except (OSError, ValueError, sqlite3.Error) as exc:
+                if once:
+                    raise
+                # Editors may write a partial file mid-cycle. Never reuse stale rules.
+                report, interval = {"sent": 0, "errors": [str(exc)]}, 30
             if once:
                 return report
             print(json.dumps(report, ensure_ascii=False), file=sys.stderr, flush=True)

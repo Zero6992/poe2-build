@@ -202,6 +202,39 @@ class WatchTests(unittest.TestCase):
             notify.assert_not_called()
         self.assertFalse(server.queries)
 
+    def test_partial_delivery_and_live_config_recovery(self):
+        server = TradeServer(listing("first"), listing("second"))
+        self.rules.write_text("[[rules")
+        reports = []
+
+        def finish_cycle(delay):
+            if not reports:
+                self.assertEqual(delay, 30)
+                self.rules.write_text(SAMPLE_RULE)
+                reports.append("repaired")
+            else:
+                raise KeyboardInterrupt
+
+        with (
+            patch("poe2.watch.Trade2Client", server.client),
+            patch("poe2.watch.time.sleep", finish_cycle),
+            patch("poe2.watch.discord_sender") as sender,
+            patch("sys.stderr.write") as output,
+        ):
+            sender.return_value.side_effect = [None, RuntimeError("offline")]
+            with self.assertRaises(KeyboardInterrupt):
+                watch(self.rules, once=False)
+            reports = [
+                json.loads(c.args[0])
+                for c in output.call_args_list
+                if c.args[0].startswith("{")
+            ]
+            self.assertEqual([r["sent"] for r in reports], [0, 1])
+            self.assertTrue(reports[1]["errors"])
+            sender.return_value.side_effect = None
+            self.assertEqual(watch(self.rules, once=True)["sent"], 1)
+        self.assertEqual(len(server.queries), 2)
+
     def test_webhook_failure_does_not_disclose_url(self):
         with patch(
             "poe2.watch.httpx.post",
