@@ -1,40 +1,17 @@
-# Reference repositories and local binaries (not tracked in this repo)
-PobTools\[20261102\]/
-PobTools*/
-POEMCP/
-pob-mcp/
-exports/
+# Local builds, trade rules, and credentials
+/builds/
+/exports/
+/watchlist.toml
+.env
+.env.*
+*.sqlite*
+/.runtime/
 
-# Runtime state, logs, caches, advisor scratch
-.runtime/
-.hc/
-.pi/
-.pit/
-.lore.json
-
-# Python build & test artifacts
-__pycache__/
+# Development tools and caches
 .venv/
+.venv-*/
+__pycache__/
 *.py[cod]
-*$py.class
-*.egg-info/
-.eggs/
-build/
-dist/
-dist-py/
-release-assets/
+.ruff_cache/
 .pytest_cache/
-.coverage
-
-# Internal working notes (not published)
-docs/internal/
-poe1/docs/internal/
-
-# TypeScript / Node / pnpm build & dependency artifacts
 node_modules/
-.pnpm-store/
-*.tsbuildinfo
-*/dist/
-poe2/apps/*/dist/
-poe2/packages/*/dist/
-poe2/tools/*/dist/

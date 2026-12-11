@@ -1,0 +1,18 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<PathOfBuilding2>
+	<Build level="60" targetVersion="0_1" className="Witch" ascendClassName="None" mainSocketGroup="1"/>
+	<Tree activeSpec="1">
+		<Spec title="Default" treeVersion="0_5" classId="1" ascendClassId="0" nodes="54447"/>
+	</Tree>
+	<Skills activeSkillSet="1">
+		<SkillSet id="1">
+			<Skill mainActiveSkill="1" enabled="true" includeInFullDPS="true" label="Main">
+				<Gem count="1" skillId="IceNovaPlayer" gemId="Metadata/Items/Gems/SkillGemIceNova" variantId="IceNova" nameSpec="Ice Nova" level="20" quality="0" enabled="true" enableGlobal1="true" enableGlobal2="true" corrupted="nil"/>
+			</Skill>
+		</SkillSet>
+	</Skills>
+	<Items activeItemSet="1"><Item id="1">Rarity: NORMAL
+Gold Ring
+Implicits: 0</Item><ItemSet id="1" useSecondWeaponSet="false"><Slot name="Ring 1" itemId="1"/></ItemSet></Items>
+	<Config activeConfigSet="1"><ConfigSet id="1"/></Config>
+</PathOfBuilding2>

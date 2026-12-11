@@ -166,7 +166,12 @@ local function generate_query(build, slot, slot_name, params)
 	local captured_json, captured_err = nil, nil
 	tqg.requesterContext = { slotName = slot_name }
 	tqg.requesterCallback = function(_ctx, query_json, err_msg)
-		captured_json, captured_err = query_json, err_msg
+		if type(query_json) == "table" then
+			captured_json = dkjson.encode(query_json.query and query_json or { query = query_json })
+		else
+			captured_json = query_json
+		end
+		captured_err = err_msg
 	end
 	local options = {
 		includeCorrupted = params.includeCorrupted == true,

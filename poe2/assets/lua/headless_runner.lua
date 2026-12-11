@@ -378,46 +378,10 @@ do
 		CAPS.mainOutputShield = true
 		CAPS.missingBaseDetector = true
 	end
-	local cow = load_ext("fast_calc_cow.lua")
-	if type(cow) == "table" and type(cow.rpc_handlers) == "table" then
-		register_handlers(cow.rpc_handlers)
-		if cow.rpc_handlers.cow_snapshot and cow.rpc_handlers.cow_restore then CAPS.cowSnapshot = true end
-		if cow.rpc_handlers.clear_derived_cache then CAPS.clearDerivedCache = true end
-	end
-	local dck = load_ext("direct_calc_kernel.lua")
-	if type(dck) == "table" and type(dck.rpc_handlers) == "table" then
-		register_handlers(dck.rpc_handlers)
-		if dck.rpc_handlers.direct_calc then CAPS.directCalc = true end
-	end
-	local ttk = load_ext("tree_topology_kernel.lua")
-	if type(ttk) == "table" and type(ttk.rpc_handlers) == "table" then
-		register_handlers(ttk.rpc_handlers)
-		if ttk.rpc_handlers.get_tree_topology then CAPS.treeTopology = true end
-	end
-	local npk = load_ext("node_power_kernel.lua")
-	if type(npk) == "table" and type(npk.rpc_handlers) == "table" then
-		register_handlers(npk.rpc_handlers)
-		CAPS.nodePowerKernel = true
-	end
-	local tek = load_ext("tree_eval_kernel.lua")
-	if type(tek) == "table" and type(tek.rpc_handlers) == "table" then
-		register_handlers(tek.rpc_handlers)
-		if tek.rpc_handlers.eval_node_paths then CAPS.evalNodePaths = true end
-	end
-	local ap = load_ext("agent_probes.lua")
-	if type(ap) == "table" and type(ap.rpc_handlers) == "table" then
-		register_handlers(ap.rpc_handlers)
-		CAPS.agentProbes = true
-	end
 	local dap = load_ext("deep_audit_probe.lua")
 	if type(dap) == "table" and type(dap.rpc_handlers) == "table" then
 		register_handlers(dap.rpc_handlers)
 		CAPS.deepAuditProbe = true
-	end
-	local urk = load_ext("unique_rank_kernel.lua")
-	if type(urk) == "table" and type(urk.rpc_handlers) == "table" then
-		register_handlers(urk.rpc_handlers)
-		CAPS.uniqueRankKernel = true
 	end
 	local trk = load_ext("trade_kernel.lua")
 	if type(trk) == "table" and type(trk.rpc_handlers) == "table" then

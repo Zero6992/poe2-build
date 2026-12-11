@@ -1,0 +1,14 @@
+interval_seconds = 180
+
+# 只有 enabled = true 的規則會連線。價格以指定通貨計算。
+[[rules]]
+id = "金戒指"
+enabled = false
+league = "Standard"
+base_type = "Gold Ring"
+max_price = 5
+currency = "exalted"
+
+# 可加上市集的 stat ID 與最低數值，所有條件都必須符合。
+# [rules.stat_min]
+# "explicit.stat_3299347043" = 60
